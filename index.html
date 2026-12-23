@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Music ♡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:#eff7ff;
+  color:#345d85;
+  font-family:'Nunito','M PLUS Rounded 1c',sans-serif;
+}
+
+header {
+  padding:22px 18px;
+  background:linear-gradient(135deg,#a9d8ff,#d8eaff);
+  border-radius:0 0 30px 30px;
+}
+
+.logo {
+  font-size:27px;
+  font-weight:800;
+  color:#3679ba;
+}
+
+header p { font-size:12px; }
+
+.container {
+  max-width:650px;
+  margin:auto;
+  padding:18px;
+}
+
+h2 {
+  font-size:18px;
+  color:#397db9;
+}
+
+.search {
+  display:flex;
+  gap:8px;
+  margin:20px 0;
+}
+
+input {
+  min-width:0;
+  flex:1;
+  padding:14px;
+  border:1px solid #c7e2fa;
+  border-radius:15px;
+  outline:none;
+  font:inherit;
+  background:white;
+  color:#345d85;
+}
+
+button {
+  border:none;
+  border-radius:14px;
+  padding:12px 16px;
+  background:#80bdf0;
+  color:white;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:active { opacity:.7; }
+
+.card {
+  background:white;
+  padding:16px;
+  border-radius:20px;
+  margin:12px 0;
+  box-shadow:0 5px 15px #c8e2f455;
+}
+
+.links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+a {
+  color:#438bc9;
+  text-decoration:none;
+  font-weight:700;
+}
+
+.small {
+  font-size:12px;
+  color:#8aaac7;
+}
+
+.favorite {
+  background:#f1f8ff;
+  color:#438bc9;
+}
+
+nav {
+  display:flex;
+  justify-content:space-around;
+  background:white;
+  padding:16px 5px;
+  position:sticky;
+  bottom:0;
+  border-radius:20px 20px 0 0;
+}
+
+nav button {
+  background:transparent;
+  color:#5594cb;
+  padding:7px;
+}
+
+footer {
+  text-align:center;
+  font-size:11px;
+  padding:20px;
+  color:#9bb9d5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♫ My Music ♡</div>
+  <p>Your music, Your world. ☁️</p>
+</header>
+
+<main class="container">
+
+<section>
+  <h2>🎧 Music Search</h2>
+  <div class="search">
+    <input id="searchInput"
+      placeholder="曲名・アーティストなど自由に検索">
+    <button onclick="searchMusic()">検索</button>
+  </div>
+  <div class="links">
+    <button onclick="quickSearch('K-POP')">K-POP</button>
+    <button onclick="quickSearch('J-POP')">J-POP</button>
+    <button onclick="quickSearch('洋楽')">洋楽</button>
+    <button onclick="quickSearch('作業用BGM')">BGM</button>
+  </div>
+</section>
+
+<section>
+  <h2>♡ My Playlist</h2>
+  <div class="card">
+    <input id="songName" placeholder="曲名">
+    <br><br>
+    <input id="songUrl" placeholder="音楽のURL">
+    <br><br>
+    <button onclick="addSong()">＋ 曲を追加</button>
+  </div>
+  <div id="playlist"></div>
+</section>
+
+<section>
+  <h2>💙 Favorites</h2>
+  <div id="favorites"></div>
+</section>
+
+<section>
+  <h2>☁️ Music Search Links</h2>
+  <div class="card">
+    <p>🎵 YouTube Music</p>
+    <a href="https://music.youtube.com/"
+       target="_blank">Open YouTube Music ↗</a>
+  </div>
+  <div class="card">
+    <p>🎧 Spotify</p>
+    <a href="https://open.spotify.com/"
+       target="_blank">Open Spotify ↗</a>
+  </div>
+  <div class="card">
+    <p>🍎 Apple Music</p>
+    <a href="https://music.apple.com/"
+       target="_blank">Open Apple Music ↗</a>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})">⌂ Home</button>
+  <button onclick="document.getElementById('playlist').scrollIntoView({behavior:'smooth'})">♫ Playlist</button>
+  <button onclick="document.getElementById('searchInput').focus()">⌕ Search</button>
+</nav>
+
+<footer>
+  My Music ♡ Made with love and music.
+</footer>
+
+<script>
+let songs = JSON.parse(localStorage.getItem('mySongs') || '[]');
+
+function searchMusic() {
+  const q = document.getElementById('searchInput').value.trim();
+  if(!q) return alert('検索ワードを入力してね♡');
+
+  window.open(
+    'https://www.google.com/search?q=' + encodeURIComponent(q),
+    '_blank'
+  );
+}
+
+function quickSearch(word) {
+  document.getElementById('searchInput').value = word;
+  searchMusic();
+}
+
+function save() {
+  localStorage.setItem('mySongs', JSON.stringify(songs));
+  render();
+}
+
+function addSong() {
+  const name = document.getElementById('songName').value.trim();
+  const url = document.getElementById('songUrl').value.trim();
+
+  if(!name || !url) {
+    alert('曲名とURLを入力してね♡');
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+    if(!['https:','http:'].includes(parsed.protocol)) {
+      throw new Error();
+    }
+  } catch(e) {
+    alert('正しいURLを入力してね');
+    return;
+  }
+
+  songs.push({name,url,favorite:false});
+  document.getElementById('songName').value='';
+  document.getElementById('songUrl').value='';
+  save();
+}
+
+function toggleFavorite(index) {
+  songs[index].favorite = !songs[index].favorite;
+  save();
+}
+
+function deleteSong(index) {
+  songs.splice(index,1);
+  save();
+}
+
+function render() {
+  const playlist = document.getElementById('playlist');
+  const favorites = document.getElementById('favorites');
+
+  playlist.innerHTML='';
+  favorites.innerHTML='';
+
+  songs.forEach((song,index) => {
+    const safeName = escapeHTML(song.name);
+
+    const card = document.createElement('div');
+    card.className='card';
+
+    const title = document.createElement('strong');
+    title.textContent='♫ '+song.name;
+
+    const links = document.createElement('div');
+    links.className='links';
+
+    const play = document.createElement('a');
+    play.href=song.url;
+    play.target='_blank';
+    play.rel='noopener noreferrer';
+    play.textContent='▶ 開く';
+
+    const fav = document.createElement('button');
+    fav.className='favorite';
+    fav.textContent=song.favorite?'💙 お気に入り':'♡ お気に入り';
+    fav.onclick=()=>toggleFavorite(index);
+
+    const del = document.createElement('button');
+    del.textContent='削除';
+    del.onclick=()=>deleteSong(index);
+
+    links.append(play,fav,del);
+    card.append(title,links);
+    playlist.append(card);
+
+    if(song.favorite) {
+      const favCard=document.createElement('div');
+      favCard.className='card';
+      favCard.textContent='💙 '+song.name+' ';
+
+      const link=document.createElement('a');
+      link.href=song.url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent='▶ 開く';
+
+      favCard.append(link);
+      favorites.append(favCard);
+    }
+  });
+
+  if(!songs.length) {
+    playlist.innerHTML='<p class="small">まだ曲がないよ。お気に入りを追加してね ♡</p>';
+    favorites.innerHTML='<p class="small">お気に入りはここに表示されるよ。</p>';
+  } else if(!songs.some(s=>s.favorite)) {
+    favorites.innerHTML='<p class="small">お気に入り登録してみてね ♡</p>';
+  }
+}
+
+function escapeHTML(str) {
+  return str.replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+render();
+</script>
+
+</body>
+</html>
